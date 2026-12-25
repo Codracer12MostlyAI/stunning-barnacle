@@ -75,6 +75,10 @@ for (let i=0;i<55;i++){
 }
 
 const PASSWORD = 'password';
+const PASSWORD3 = 'jinglebell';
+const FINAL = 'santa'; // the letters on the room papers, in Lynn's order
+const ROOMS = {lynn:['Kitchen','Bathroom','Living room'], philipp:['Bedroom','Dining room']};
+const ORDER = ['Living room','Dining room','Kitchen','Bedroom','Bathroom'];
 const MORSE_SITE = 'XY12GGKL';
 const M = {X:'-..-',Y:'-.--','1':'.----','2':'..---',G:'--.',K:'-.-',L:'.-..'};
 
@@ -88,6 +92,7 @@ function clue(){
     <p>Then add <b class="nowrap">-xyz123.onrender.com</b></p>
     <form id="f"><input id="p" placeholder="Enter password" autocomplete="off"><button>Unlock</button></form><div class="err" id="e"></div>`);
   form('#f', () => {
+    if (clean($('#p').value) === PASSWORD3) { store.set('puzzle2','1'); store.set('puzzle3','1'); return rooms(); }
     if (clean($('#p').value) !== PASSWORD) return $('#e').textContent = 'Not quite. The password is hiding somewhere else...';
     store.set('puzzle2','1'); listen();
   });
@@ -119,9 +124,26 @@ async function play(unit){
 function listen(){
   show(`<h1>Puzzle 2: Listen</h1><p>Turn your sound up. What you hear is the name of a website:<br><b>________.onrender.com</b></p>
     
-    <button id="a">${ICON.play}Play</button><button class="alt" id="b">${ICON.slow}Play slowly</button>`);
+    <button id="a">${ICON.play}Play</button><button class="alt" id="b">${ICON.slow}Play slowly</button>
+    <p>Got another password? Enter it here.</p>
+    <form id="f"><input id="p" placeholder="Enter password" autocomplete="off" autocapitalize="off"><button>Unlock</button></form><div class="err" id="e"></div>`);
+  form('#f', () => {
+    if (clean($('#p').value) !== PASSWORD3) return $('#e').textContent = 'Not quite.';
+    store.set('puzzle3','1'); rooms();
+  });
   $('#a').onclick = () => play(110);
   $('#b').onclick = () => play(220);
 }
-nameGate(() => store.get('puzzle2') ? listen() : store.get('agreed') ? clue() : rules());
+function rooms(){
+  const n = store.get('name');
+  const key = `<p>Only you can see this. Put the letters in this order:</p><ol>${ORDER.map((r,i)=>`<li>${r}</li>`).join('')}</ol>`;
+  show(`<h1>Puzzle 3: The Hunt</h1><p>Find the paper with a letter on it in each of <b>your</b> rooms:<br>${(ROOMS[n] || [...ROOMS.lynn, ...ROOMS.philipp]).join(', ')}</p>
+    ${n==='philipp' ? '<p>Only Lynn knows what order the letters go in.</p>' : key}
+    <form id="f"><input id="p" placeholder="Enter the word" autocomplete="off" autocapitalize="off"><button>Unlock</button></form><div class="err" id="e"></div>`);
+  form('#f', () => {
+    if (clean($('#p').value) !== FINAL) return $('#e').textContent = 'Check the order again.';
+    show(`<h1>Check the Christmas tree!</h1>`);
+  });
+}
+nameGate(() => store.get('puzzle3') ? rooms() : store.get('puzzle2') ? listen() : store.get('agreed') ? clue() : rules());
 </script></body></html>

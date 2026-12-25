@@ -17,7 +17,9 @@ Leave the build command empty. If Render adds extra letters to an address, that 
 2. Capitals on the back of the card: I P R A T -> iprat-xyz123.onrender.com
 3. Philipp sees the symbols, Lynn sees how to decode them -> "THE WORD IS PASSWORD"
 4. Type PASSWORD on spl-ada -> morse -> xy12ggkl.onrender.com
-5. Platformer: each player finds 3 hidden stars, then the flag -> "check the christmas tree"
+5. Platformer: 3 hidden stars then the flag -> password JINGLEBELL
+6. Type it on spl-ada -> room hunt. Lynn sees the order: living room S, dining room A, kitchen N, bedroom T, bathroom A -> SANTA. Lynn searches kitchen, bathroom, living room; Philipp searches bedroom, dining room
+7. "Check the Christmas tree!"
 
 ## Testing
 Use admin11. It sees both code and key, and can swap players in the game.

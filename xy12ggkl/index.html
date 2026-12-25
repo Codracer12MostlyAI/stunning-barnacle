@@ -132,7 +132,7 @@ function step(p,dir,jump){
 const touches=(p,[x,y])=>overlap(p.x,p.y,W,H,x*T+2,y*T+2,28,28);
 if (typeof module!=='undefined') module.exports={T,W,H,SOLID,SPIKES,PADS,CHECKPOINTS,FLAG,SPOTS,step,touches};
 
-const WORDS = ['CHECK','THE CHRISTMAS','TREE!'];
+const WORDS = ['JIN','GLE','BELL'];
 const keys = {l:false,r:false,j:false};
 function start(name){
   const who = name==='admin11' ? (store.get('adminAs') || 'lynn') : name;
@@ -159,7 +159,7 @@ function start(name){
   function win(){
     won=true;
     const d=document.createElement('div'); d.id='win';
-    d.innerHTML='<div class="box"><h1>You did it!</h1><p style="font-size:30px"><b>CHECK THE CHRISTMAS TREE</b> </p><button onclick="this.closest(\'#win\').remove()">Close</button></div>';
+    d.innerHTML='<div class="box"><h1>You did it!</h1><p>Go back to <b class="nowrap">spl-ada.onrender.com</b> and enter this password:</p><h1>JINGLEBELL</h1><button onclick="this.closest(\'#win\').remove()">Close</button></div>';
     document.body.appendChild(d);
   }
   function update(){
