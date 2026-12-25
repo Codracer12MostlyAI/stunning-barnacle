@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Christmas Puzzle</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:18px;background:#fff;color:#1a1915;
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:center}
+.box{position:relative;z-index:1;width:100%;max-width:520px}
+h1{margin:0 0 16px;font:400 36px/1.15 "Tiempos Headline","Iowan Old Style","Palatino Linotype",Georgia,serif;letter-spacing:-.5px}
+p{line-height:1.55;font-size:17px;color:#1a1915}
+.nowrap{white-space:nowrap}
+.pal{display:block;margin:0 auto 8px}
+input{width:100%;min-height:58px;padding:14px 18px;font-family:inherit;font-size:18px;border:0;outline:0;border-radius:18px;text-align:center;margin:8px 0;background:#fff;box-shadow:0 2px 18px #0000001a;-webkit-appearance:none}
+input:focus{box-shadow:0 4px 26px #38866040}
+button{width:100%;min-height:52px;padding:12px;font-family:inherit;font-size:16px;font-weight:400;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;background:#d6f1e4;color:#1f5c3f;cursor:pointer;margin:6px 0;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button.alt{background:#e9f8f1;color:#1a1915}
+.err{color:#1f5c3f;min-height:24px;margin:6px 0}
+.code,ol li{background:#e9f8f1;border-radius:18px}
+.code{padding:8px}
+.word{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:8px 0}
+.word span{font:19px monospace;background:#fff;border-radius:10px;padding:8px;min-width:38px;box-shadow:0 1px 6px #00000012}
+ol{text-align:left;padding:0;line-height:1.5;list-style-position:inside}
+li{margin-bottom:8px;padding:12px 16px}
+.key{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font:18px monospace;text-align:center;margin-top:8px}
+.key span{background:#fff;border-radius:10px;padding:8px}
+.lamp{width:90px;height:90px;border-radius:50%;margin:18px auto;background:#e9f8f1}
+.lamp.on{background:#388660;box-shadow:0 0 45px #388660}
+.flake{position:fixed;top:-20px;border-radius:50%;background:#9b9a96;pointer-events:none;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh)}}
+@media (min-width:600px){h1{font-size:46px}button{width:auto;padding:12px 28px;margin:6px}.key{grid-template-columns:repeat(5,1fr)}}
+svg.i{width:20px;height:20px;flex:none}
+.notice{display:flex;gap:12px;background:#e9f8f1;border-radius:18px;padding:16px;text-align:left}
+.notice p{margin:0 0 12px;font-size:14.5px;line-height:1.5}
+.notice .i{margin-top:1px}
+.notice button{width:auto;min-height:40px;padding:8px 16px;margin:0;font-size:14.5px;border-radius:10px;background:#d6f1e4;color:#1f5c3f}
+b{font-weight:400}
+</style></head><body><div class="box" id="app"></div>
+<script>
+const NAMES = ['lynn','philipp','admin11'];
+const $ = s => document.querySelector(s);
+const store = {
+  get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+};
+const clean = s => s.trim().toLowerCase();
+const svg = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const line = d => svg(`<path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`);
+const ICON = {
+  warn: svg('<path fill="#388660" d="M10.3 3.9a2 2 0 0 1 3.4 0l8.1 13.9a2 2 0 0 1-1.7 3H3.9a2 2 0 0 1-1.7-3z"/><rect fill="#fff" x="11" y="8.5" width="2" height="6" rx="1"/><circle fill="#fff" cx="12" cy="17.2" r="1.2"/>'),
+  play: svg('<path fill="currentColor" d="M7 5.3c0-1.200 1.3-1.900 2.3-1.3l10 6.700c.9.6.9 2 0 2.600l-10 6.700c-1 .6-2.300-.1-2.300-1.300z"/>'),
+  slow: line('M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0'),
+  left: line('M19 12H5m6-6-6 6 6 6'), right: line('M5 12h14m-6-6 6 6-6 6'), up: line('M12 19V5m-6 6 6-6 6 6')
+};
+const PAL = '<svg class="pal" width="96" height="80" viewBox="0 0 24 20" shape-rendering="crispEdges">'
+  + [['#55544f',6,0,4,3],['#55544f',5,3,6,1],['#e3ecf9',5,4,6,5],['#e3ecf9',4,9,8,4],['#c9d8ee',3,13,10,7],['#c9d8ee',5,8,6,1],['#1a1915',6,5,1,1],['#1a1915',9,5,1,1],
+     ['#e08a4f',8,6,4,1],['#55544f',8,11,1,1],['#55544f',8,14,1,1],['#d6f1e4',14,13,8,7],['#388660',17,13,2,7],['#388660',15,11,2,2],['#388660',19,11,2,2]]
+    .map(([c,x,y,w,h]) => `<rect fill="${c}" x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('') + '</svg>';
+function show(html){ $('#app').innerHTML = PAL + html; window.scrollTo(0,0); }
+function form(id, fn){ $(id).addEventListener('submit', e => { e.preventDefault(); fn(); }); }
+function nameGate(next){
+  const saved = store.get('name');
+  if (NAMES.includes(saved)) return next(saved);
+  show(`<h1>Who are you?</h1><form id="f"><input id="n" placeholder="Enter your name" autocomplete="off" autofocus>
+    <button>Enter</button></form><div class="err" id="e"></div>`);
+  form('#f', () => {
+    const n = clean($('#n').value);
+    if (!NAMES.includes(n)) return $('#e').textContent = 'Sorry, this present is not for you.';
+    store.set('name', n); next(n);
+  });
+}
+for (let i=0;i<55;i++){
+  const f=document.createElement('div'); f.className='flake'; const d=2+Math.random()*4;
+  f.style.cssText=`left:${Math.random()*100}vw;width:${d}px;height:${d}px;animation-duration:${9+Math.random()*12}s;animation-delay:-${Math.random()*21}s`;
+  document.body.appendChild(f);
+}
+
+const PASSWORD = 'password';
+const MORSE_SITE = 'XY12GGKL';
+const M = {X:'-..-',Y:'-.--','1':'.----','2':'..---',G:'--.',K:'-.-',L:'.-..'};
+
+function rules(){
+  show(`<h1>Warning</h1><div class="notice">${ICON.warn}<div><p><b>If you continue, you agree to NOT STOP UNTIL YOU ARE DONE WITH THESE PUZZLES.</b></p>
+    <button id="go">Continue</button></div></div>`);
+  $('#go').onclick = () => { store.set('agreed','1'); clue(); };
+}
+function clue(){
+  show(`<h1>Puzzle 1</h1><p><i>Clue:</i> In the card the grammatical errors show.</p>
+    <p>Then add <b class="nowrap">-xyz123.onrender.com</b></p>
+    <form id="f"><input id="p" placeholder="Enter password" autocomplete="off"><button>Unlock</button></form><div class="err" id="e"></div>`);
+  form('#f', () => {
+    if (clean($('#p').value) !== PASSWORD) return $('#e').textContent = 'Not quite. The password is hiding somewhere else...';
+    store.set('puzzle2','1'); listen();
+  });
+}
+let ctx, playing = false;
+async function play(unit){
+  if (playing) return; playing = true;
+  try { ctx = ctx || new (window.AudioContext||window.webkitAudioContext)(); ctx.resume(); } catch(e) {}
+  const wait = n => new Promise(r => setTimeout(r, n*unit));
+  for (const letter of MORSE_SITE){
+    for (const s of M[letter]){
+      const len = s === '.' ? 1 : 3;
+      const lamp = $('#lamp'); if (lamp) lamp.classList.add('on');
+      if (ctx){
+        const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime, d = len*unit/1000;
+        o.frequency.value = 620; o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.25,t+.01);
+        g.gain.setValueAtTime(.25,t+d-.01); g.gain.linearRampToValueAtTime(0,t+d);
+        o.start(t); o.stop(t+d);
+      }
+      await wait(len);
+      if (lamp) lamp.classList.remove('on');
+      await wait(1);
+    }
+    await wait(5);
+  }
+  playing = false;
+}
+function listen(){
+  show(`<h1>Puzzle 2: Listen</h1><p>Turn your sound up. What you hear is the name of a website:<br><b>________.onrender.com</b></p>
+    
+    <button id="a">${ICON.play}Play</button><button class="alt" id="b">${ICON.slow}Play slowly</button>`);
+  $('#a').onclick = () => play(110);
+  $('#b').onclick = () => play(220);
+}
+nameGate(() => store.get('puzzle2') ? listen() : store.get('agreed') ? clue() : rules());
+</script></body></html>
